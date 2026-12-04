@@ -1,1 +1,25 @@
-.github/workflows/keep-hf-token-alive.yml
+
+name: Keep Hugging Face Token Active
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check-token:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Verify Hugging Face token
+        env:
+          HF_TOKEN: ${{ secrets.HUGGINGFACE_API_KEY }}
+        run: |
+          set -e
+          if [ -z "$HF_TOKEN" ]; then
+            echo "Hugging Face token is missing"
+            exit 1
+          fi
+          curl --fail --silent --show-error \
+            https://huggingface.co/api/whoami-v2 \
+            -H "Authorization: Bearer $HF_TOKEN" \
+            -o /dev/null
+          echo "Hugging Face authentication successful."
